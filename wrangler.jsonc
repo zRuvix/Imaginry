@@ -23,10 +23,6 @@
 			// Incremental / "use cache" store. Create once: npx wrangler r2 bucket create imaginry-opennext-cache
 			"binding": "NEXT_INC_CACHE_R2_BUCKET",
 			"bucket_name": "imaginry-opennext-cache"
-		},
-		{
-			"bucket_name": "imaginry-opennext-cache",
-			"binding": "imaginry_opennext_cache"
 		}
 	],
 	"images": {
