@@ -147,7 +147,7 @@ export default function SunsetFooter() {
           </div>
 
           <motion.div variants={fade} transition={{ duration: 0.9, ease: EASE }} className="flex flex-wrap items-center justify-between gap-3 pt-6 text-[13px] text-white/55">
-            <p>© {new Date().getFullYear()} Imaginry</p>
+            <p>© {process.env.NEXT_PUBLIC_BUILD_YEAR} Imaginry</p>
             <button
               type="button"
               onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}

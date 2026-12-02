@@ -1,0 +1,39 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "imaginry",
+	"main": ".open-next/worker.js",
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": [
+		"nodejs_compat",
+		"global_fetch_strictly_public"
+	],
+	"assets": {
+		"directory": ".open-next/assets",
+		"binding": "ASSETS"
+	},
+	"services": [
+		{
+			// Self-reference used by OpenNext for cache revalidation; must match "name".
+			"binding": "WORKER_SELF_REFERENCE",
+			"service": "imaginry"
+		}
+	],
+	"r2_buckets": [
+		{
+			// Incremental / "use cache" store. Create once: npx wrangler r2 bucket create imaginry-opennext-cache
+			"binding": "NEXT_INC_CACHE_R2_BUCKET",
+			"bucket_name": "imaginry-opennext-cache"
+		},
+		{
+			"bucket_name": "imaginry-opennext-cache",
+			"binding": "imaginry_opennext_cache"
+		}
+	],
+	"images": {
+		// next/image optimization through Cloudflare Images
+		"binding": "IMAGES"
+	},
+	"observability": {
+		"enabled": true
+	}
+}

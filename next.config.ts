@@ -43,6 +43,8 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // Footer copyright year, fixed at build time so prerendering stays static.
+  env: { NEXT_PUBLIC_BUILD_YEAR: String(new Date().getFullYear()) },
   cacheComponents: true,
   partialPrefetching: true,
   // The headless Chromium used for server-side PNG renders ships its binary as files.
@@ -61,3 +63,7 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
+
+// Makes Cloudflare bindings (getCloudflareContext) available under `next dev`.
+import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
+initOpenNextCloudflareForDev();

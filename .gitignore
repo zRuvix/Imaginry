@@ -43,3 +43,8 @@ next-env.d.ts
 # video (Remotion)
 /video/node_modules
 /video/out
+
+# cloudflare / opennext
+/.open-next
+/.wrangler
+.dev.vars*
