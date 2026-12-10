@@ -988,3 +988,98 @@ html.rv-on [data-rise]:not(.is-in) { opacity: 0; transform: translateY(26px); }
 @media (prefers-reduced-motion: reduce) {
   .motion-glyph * { animation: none !important; }
 }
+
+/* ---------------------------------------------------------------- admin */
+
+/* The admin masthead: a slow ember backdrop in the studio's own idiom,
+   two drifting light pools on warm charcoal, with film grain on top. */
+.admin-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #120e0b;
+}
+.admin-backdrop::before,
+.admin-backdrop::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+}
+.admin-backdrop::before {
+  width: 70%;
+  height: 140%;
+  left: 38%;
+  top: -55%;
+  background: radial-gradient(closest-side, #ff5a2c, rgba(255, 90, 44, 0.35) 55%, transparent);
+  animation: admin-drift-a 18s ease-in-out infinite alternate;
+}
+.admin-backdrop::after {
+  width: 55%;
+  height: 120%;
+  left: 62%;
+  top: 25%;
+  background: radial-gradient(closest-side, #ffb38a, rgba(176, 52, 20, 0.5) 50%, transparent);
+  opacity: 0.7;
+  animation: admin-drift-b 22s ease-in-out infinite alternate;
+}
+@keyframes admin-drift-a {
+  to { transform: translate(-8%, 10%) scale(1.08); }
+}
+@keyframes admin-drift-b {
+  to { transform: translate(-14%, -12%) scale(0.92); }
+}
+/* Grain, and a fade to ink on the left so the numbers sit on calm ground */
+.admin-grain {
+  position: absolute;
+  inset: 0;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(90deg, rgba(13, 12, 11, 0.92) 0%, rgba(13, 12, 11, 0.55) 45%, rgba(13, 12, 11, 0) 80%);
+  mix-blend-mode: normal;
+  opacity: 0.9;
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-backdrop::before,
+  .admin-backdrop::after { animation: none; }
+}
+
+/* Halftone dot-matrix columns in the 30-day readout */
+.admin-dot {
+  aspect-ratio: 1;
+  width: 100%;
+  max-width: 9px;
+  border-radius: 50%;
+  background: rgba(237, 231, 220, 0.07);
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+.admin-dot[data-on] { background: var(--ember); }
+.admin-col:hover .admin-dot[data-on],
+.admin-col:focus-visible .admin-dot[data-on] { background: #ffb38a; }
+.admin-col:hover .admin-dot,
+.admin-col:focus-visible .admin-dot { transform: scale(1.12); }
+.admin-col:focus-visible { outline: none; }
+
+/* Live pulse beside the update time */
+@keyframes admin-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.5); }
+  100% { box-shadow: 0 0 0 7px rgba(74, 222, 128, 0); }
+}
+.admin-live { animation: admin-pulse 2s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .admin-live { animation: none; }
+}
+
+/* Admin member panel: slides in from the right over a fading scrim */
+@keyframes admin-drawer-in {
+  from { transform: translateX(40px); opacity: 0; }
+}
+@keyframes admin-fade-in {
+  from { opacity: 0; }
+}
+.admin-drawer { animation: admin-drawer-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.admin-fade { animation: admin-fade-in 0.3s ease both; }
+@media (prefers-reduced-motion: reduce) {
+  .admin-drawer,
+  .admin-fade { animation: none; }
+}

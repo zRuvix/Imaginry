@@ -309,6 +309,19 @@ export async function deleteDesign(userId: string, id: string) {
   return true;
 }
 
+/** Removes any design, whoever made it: moderation from the admin dashboard. */
+export async function removeDesignAsAdmin(id: string) {
+  const r = await db().query<{ username: string | null }>(
+    `delete from design d where d.id = $1
+     returning (select username from profile p where p.user_id = d.user_id) as username`,
+    [id],
+  );
+  if (!r.rowCount) return false;
+  const username = r.rows[0].username;
+  await invalidate(keys.feed(null), ...(username ? [keys.profile(username)] : []));
+  return true;
+}
+
 /** Clears everything cached about a user; called when their account is deleted. */
 export async function forgetUser(userId: string, username: string | null) {
   await invalidate(keys.me(userId), keys.feed(null), ...(username ? [keys.profile(username)] : []));

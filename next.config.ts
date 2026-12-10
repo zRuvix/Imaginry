@@ -49,6 +49,9 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // The headless Chromium used for server-side PNG renders ships its binary as files.
   outputFileTracingIncludes: {
+    // pg loads pg-cloudflare (its Workers socket) through the "workerd" export
+    // condition, which Node-based tracing skips; ship its files for Cloudflare.
+    "/*": ["./node_modules/pg-cloudflare/dist/**", "./node_modules/pg-cloudflare/esm/**"],
     "/api/png": ["./node_modules/@sparticuz/chromium/bin/**"],
     "/mcp": ["./node_modules/@sparticuz/chromium/bin/**"],
   },

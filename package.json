@@ -24,6 +24,7 @@
     "mp4-muxer": "^5.2.2",
     "next": "16.4.6",
     "pg": "8.23.1",
+    "pg-cloudflare": "1.4.1",
     "puppeteer-core": "25.16.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",

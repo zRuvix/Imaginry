@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Lock } from "@/components/icons";
+import { Logo } from "@/components/Logo";
 
 /** Key prompt in front of the admin dashboard. */
 export default function AdminUnlock() {
@@ -36,17 +37,22 @@ export default function AdminUnlock() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-4">
-      <form onSubmit={unlock} className="anim-pop glass-panel w-[380px] max-w-full rounded-[26px] p-5">
-        <div className="mb-4 flex items-center gap-2.5">
-          <span className="grid size-9 place-items-center rounded-full bg-white/[0.07] text-bone/80">
-            <Lock size={16} />
+    <div className="relative isolate flex min-h-screen items-center justify-center overflow-hidden p-4">
+      <div className="admin-backdrop -z-10" aria-hidden>
+        <div className="admin-grain" />
+      </div>
+      <form onSubmit={unlock} className="anim-pop glass-panel w-[400px] max-w-full rounded-[28px] p-6">
+        <div className="mb-8 flex items-center justify-between">
+          <Logo size={22} textClass="text-[16px]" />
+          <span className="grid size-9 place-items-center rounded-full bg-white/[0.07] text-bone/70">
+            <Lock size={15} />
           </span>
-          <h1 className="font-display text-[20px]">Admin</h1>
         </div>
-        <label className="block">
-          <span className="mb-1.5 flex items-baseline justify-between text-[12px]">
-            <span className="text-bone/55">Secret key</span>
+        <h1 className="font-display text-[30px] leading-none">Admin</h1>
+        <p className="mt-2 text-[13px] text-bone/50">Numbers, people and what they make.</p>
+        <label className="mt-7 block">
+          <span className="mb-2 flex items-baseline justify-between text-[12.5px]">
+            <span className="text-bone/60">Secret key</span>
             {error && <span className="text-ember">{error}</span>}
           </span>
           <input
@@ -57,13 +63,13 @@ export default function AdminUnlock() {
             autoComplete="off"
             spellCheck={false}
             aria-invalid={!!error}
-            className="h-10 w-full rounded-[12px] bg-white/[0.05] px-3 text-[13.5px] text-bone outline-none transition-colors focus:bg-white/[0.09]"
+            className="h-11 w-full rounded-[14px] bg-white/[0.06] px-3.5 text-[14px] text-bone outline-none ring-1 ring-transparent transition-[background-color,box-shadow] placeholder:text-bone/25 focus:bg-white/[0.09] focus:ring-ember/60 aria-[invalid=true]:ring-ember/60"
           />
         </label>
         <button
           type="submit"
           disabled={busy || !key}
-          className="blue-button mt-3 h-10 w-full rounded-full text-[13px] font-semibold disabled:opacity-50"
+          className="press mt-4 h-11 w-full cursor-pointer rounded-full bg-ember text-[13.5px] font-semibold text-ink hover:bg-[#ff7247] disabled:cursor-not-allowed disabled:opacity-40"
         >
           {busy ? "Unlocking…" : "Unlock"}
         </button>

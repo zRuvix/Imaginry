@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Lock } from "@/components/icons";
 
 /** Ends the admin session on this browser. */
-export default function LockButton() {
+export default function LockButton({ wide = false }: { wide?: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   return (
@@ -17,10 +17,10 @@ export default function LockButton() {
         await fetch("/api/admin", { method: "DELETE" }).catch(() => {});
         router.refresh();
       }}
-      className="press flex h-9 items-center gap-1.5 rounded-full bg-[#e5484d] px-4 text-[13px] font-medium text-white transition-colors hover:bg-[#d63c41] disabled:opacity-50"
+      className={`press flex h-9 cursor-pointer items-center justify-center gap-1.5 ${wide ? "w-full" : ""} rounded-full bg-bone px-4 text-[13px] font-medium text-ink hover:bg-white disabled:cursor-not-allowed disabled:opacity-50`}
     >
       <Lock size={13} />
-      Lock
+      {wide ? "Lock admin" : "Lock"}
     </button>
   );
 }

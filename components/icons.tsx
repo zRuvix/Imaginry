@@ -2,7 +2,10 @@
 
 import { forwardRef } from "react";
 import {
+  Activity as RActivity,
   AddCircle,
+  Category as RCategory,
+  People as RPeople,
   AngleDown,
   ArrowLeft as RArrowLeft,
   ArrowRight as RArrowRight,
@@ -84,7 +87,10 @@ function filled(Icon: IconComponent, name: string, extraClass = "") {
   return Filled;
 }
 
+export const Activity = filled(RActivity, "Activity");
 export const ArrowLeft = filled(RArrowLeft, "ArrowLeft");
+export const Category = filled(RCategory, "Category");
+export const People = filled(RPeople, "People");
 export const ArrowRight = filled(RArrowRight, "ArrowRight");
 export const ArrowUpRight = filled(RArrowUpRight, "ArrowUpRight");
 export const Blend = filled(RBlend, "Blend");
