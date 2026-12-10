@@ -87,6 +87,27 @@ const VIDEO_TIERS: [string, number][] = [
   ["4K", 3840],
 ];
 
+/** Exact sizes people export backgrounds for. Rendered at these pixels whatever the stage shape. */
+const MADE_FOR: [id: string, label: string, width: number, height: number][] = [
+  ["square", "Square post", 1080, 1080],
+  ["og", "Link preview", 1200, 630],
+  ["x-header", "X header", 1500, 500],
+  ["linkedin", "LinkedIn", 1584, 396],
+  ["youtube", "YouTube", 1280, 720],
+  ["ig-post", "Instagram", 1080, 1350],
+  ["story", "Story", 1080, 1920],
+  ["slide", "Slide", 1920, 1080],
+  ["desktop", "Desktop", 2560, 1440],
+  ["desktop-4k", "Desktop 4K", 3840, 2160],
+  ["phone", "Phone", 1290, 2796],
+];
+
+/** The stage shape that matches a ratio exactly, if there is one. */
+function aspectFor(ratio: number): Aspect | null {
+  for (const [k, v] of Object.entries(ASPECTS)) if (v && Math.abs(v - ratio) < 0.005) return k as Aspect;
+  return null;
+}
+
 function download(blob: Blob, name: string) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
@@ -308,7 +329,25 @@ export default function ExportPanel(p: Props) {
     const want = sizes.find((s) => s.id === id);
     return want && !want.locked ? want : ([...sizes].reverse().find((s) => !s.locked) ?? sizes[0]);
   };
-  const imageSize = pick(imageSizes, imageSizeId);
+  // "stage" exports at the stage shape (sizes above); otherwise an exact preset.
+  const [madeFor, setMadeFor] = useState("stage");
+  const presetSizes: Size[] = MADE_FOR.map(([id, label, width, height]) => ({
+    id,
+    label,
+    width,
+    height,
+    locked: !sizeAllowed(plan, "image", width, height),
+  }));
+  const preset = presetSizes.find((s) => s.id === madeFor && !s.locked) ?? null;
+  const imageSize = preset ?? pick(imageSizes, imageSizeId);
+  const presetShape = preset ? aspectFor(preset.width / preset.height) : null;
+  const chooseMadeFor = (id: string) => {
+    setMadeFor(id);
+    const s = presetSizes.find((x) => x.id === id);
+    const shape = s && aspectFor(s.width / s.height);
+    // Show the same shape on the stage when one matches, so the preview is the file.
+    if (shape && shape !== p.aspect) p.onAspect(shape);
+  };
   const videoSize = pick(videoSizes, videoSizeId);
   const sizeChoices = (sizes: Size[]): Option<string>[] =>
     sizes.map((s) => ({ value: s.id, label: s.label, hint: `${s.width} × ${s.height}`, locked: s.locked }));
@@ -433,9 +472,9 @@ export default function ExportPanel(p: Props) {
   const embedLocked = locked === false && quota === null ? null : locked;
 
   const embedNote = {
-    framer: "Two pastes: the component onto your canvas, then the look into its Look property.",
-    react: "One self-contained client component. Size it with CSS; it fills its box.",
-    html: "Paste anywhere. The canvas fills its parent element.",
+    framer: "Two pastes: the component onto your canvas, then the look into its Look property. Set a frame rate to go easier on phones.",
+    react: "One self-contained client component. Size it with CSS; it fills its box. Pass fps to cap the frame rate.",
+    html: "Paste anywhere. The canvas fills its parent element. Set fps to cap the frame rate.",
   }[tab];
 
   return (
@@ -505,12 +544,31 @@ export default function ExportPanel(p: Props) {
         <Card title="Image export">
           <Note>PNG rendered at the chosen size, straight from the shader. No watermark.</Note>
           <Dropdown
-            label="Image size"
-            value={imageSize.id}
-            options={sizeChoices(imageSizes)}
-            onChange={setImageSizeId}
+            label="Made for"
+            value={preset ? preset.id : "stage"}
+            options={[
+              { value: "stage", label: "Stage shape", hint: "any size" },
+              ...presetSizes.map((s) => ({ value: s.id, label: s.label, hint: `${s.width} × ${s.height}`, locked: s.locked })),
+            ]}
+            onChange={chooseMadeFor}
             onLocked={onLockedSize}
           />
+          {preset ? (
+            !presetShape && (
+              <Note>
+                Rendered at exactly {preset.width} × {preset.height}. The stage can’t show this shape, so the edges fall a
+                little differently from the preview.
+              </Note>
+            )
+          ) : (
+            <Dropdown
+              label="Image size"
+              value={imageSize.id}
+              options={sizeChoices(imageSizes)}
+              onChange={setImageSizeId}
+              onLocked={onLockedSize}
+            />
+          )}
           <Action onClick={downloadPng} disabled={outOfExports} locked={locked}>
             {spent("Download PNG")}
           </Action>

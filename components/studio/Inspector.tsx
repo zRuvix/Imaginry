@@ -17,9 +17,9 @@ import {
 } from "@/components/icons";
 import { IMAGE_ZOOM } from "@/lib/studio/effects/color/image";
 import { DIRECTIONAL, MOTIONS, motionOf, RANGED, type MotionType } from "@/lib/studio/motion";
-import { PALETTES } from "@/lib/studio/presets";
 import { BLEND_MODES, SCHEMA_BY_KEY, type SectionKey, type StudioState, type Value } from "@/lib/studio/schema";
 import CurveEditor from "./CurveEditor";
+import PalettePicker from "./PalettePicker";
 import { ColorInput, ColorList, IconButton, Scrub, Segmented, Select, Toggle } from "./controls";
 
 type Props = {
@@ -40,6 +40,8 @@ type Props = {
   onZoomImage: (factor: number) => void;
   onResetImageView: () => void;
   onBrowse: () => void;
+  /** Short confirmations (palette saved, colours read from an image). */
+  notify?: (msg: string) => void;
 };
 
 function Group({ title, children, delay = 0 }: { title: string; children: ReactNode; delay?: number }) {
@@ -50,27 +52,6 @@ function Group({ title, children, delay = 0 }: { title: string; children: ReactN
       <h3 className="px-1 pb-0.5 text-[12.5px] font-medium text-bone/45">{title}</h3>
       {children}
     </section>
-  );
-}
-
-function Palettes({ onPick }: { onPick: (colors: string[]) => void }) {
-  return (
-    <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
-      {PALETTES.map((p) => (
-        <button
-          key={p.name}
-          type="button"
-          title={p.name}
-          aria-label={`Use the ${p.name} palette`}
-          onClick={() => onPick(p.colors)}
-          className="press flex h-8 shrink-0 overflow-hidden rounded-full shadow-[0_4px_12px_-6px_rgba(0,0,0,0.8)] hover:-translate-y-0.5"
-        >
-          {p.colors.map((c) => (
-            <span key={c} className="h-full w-4" style={{ background: c }} />
-          ))}
-        </button>
-      ))}
-    </div>
   );
 }
 
@@ -489,7 +470,7 @@ export default function Inspector(p: Props) {
                 return (
                   <div key={c.key} className="space-y-1.5">
                     <ColorList value={v as string[]} max={c.max} onChange={set(c.key)} />
-                    <Palettes onPick={set(c.key)} />
+                    <PalettePicker value={v as string[]} max={c.max} onPick={set(c.key)} notify={p.notify} />
                   </div>
                 );
               case "curves":

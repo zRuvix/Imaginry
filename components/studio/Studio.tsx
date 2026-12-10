@@ -653,6 +653,7 @@ export default function Studio() {
   );
   const inspectorEl = (
     <Inspector
+      notify={notify}
       state={state}
       selected={selected}
       playing={playing}
